@@ -1,5 +1,6 @@
 Commits ..
 Databricks 
 Snowflake - 28th 
-Claude code - 01
+Claude code - 01 
+log - 02
 
