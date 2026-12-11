@@ -54,3 +54,25 @@ def filter_student(
             filtered[student_id] = info
 
     return filtered
+
+# http://127.0.0.1:8000/sort?sort_by=marks,age,name&order=asc,desc SORT 
+SORT_FIELD = ["marks","age","name"]
+SORT_ORDER = ["asc","desc"]
+
+@app.get("/sort")
+def sort_students(sort_by:str = Query(None,description="sort by marks,age,name",examples="marks"),
+                  order:str = Query("asc",description="order by asc or desc",examples="desc")):
+                ids = []
+
+                if sort_by not in SORT_FIELD:
+                    raise HTTPException(status_code=404,detail=f"Invalid sort_by {sort_by} it should be in {SORT_FIELD}")
+                data = load_data()
+
+                student = [] 
+                for student_id,info in data.items():
+                    info["id"] = student_id
+                    student.append(info)        
+                reverse = (order.lower()=="desc")
+                sorted_list = sorted(student,key = lambda x:x[sort_by] , reverse = reverse)
+
+                return sorted_list
