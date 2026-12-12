@@ -76,3 +76,39 @@ def sort_students(sort_by:str = Query(None,description="sort by marks,age,name",
                 sorted_list = sorted(student,key = lambda x:x[sort_by] , reverse = reverse)
 
                 return sorted_list
+
+"""
+Paginates student records using page number and page size.
+Example:
+http://127.0.0.1:8000/paginate?page=1&limit=2
+Args:
+page (int): The target page number (1-indexed).
+limit (int): Number of student records per page.
+Index Calculation:
+start = (page - 1) * limit
+end = start + limit
+"""
+
+@app.get("/paginate")
+def paginate_students(
+    page: int = Query(1, description="Page number, starting at 1", ge=1),
+    limit: int = Query(2, description="Number of records per page", ge=1, le=100)
+):
+    data = load_data()
+    total_records = len(data)
+    start = (page - 1) * limit
+    end = start + limit
+
+    student = []
+    for student_id, info in data.items():
+        info['id'] = student_id
+        student.append(info)
+
+    paginated_data = student[start:end]
+
+    return {
+        "page": page,
+        "limit": limit,
+        "total_records": total_records,
+        "students": paginated_data
+    }
