@@ -166,6 +166,12 @@ class Student(BaseModel):
 def create_student(student: Student):
      data = load_data()
 
+     if student.id in data:
+         raise HTTPException(status_code=400,detail=f"Student with ID {student.id} already exists!")
+     data[student.id] = student.model_dump()  # Convert Pydantic model to dictionary
+     save_data(data)
+     return {"message": f"Student with ID {student.id} created successfully!"}
+
 
 
 
