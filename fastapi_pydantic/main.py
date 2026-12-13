@@ -112,3 +112,30 @@ def paginate_students(
         "total_records": total_records,
         "students": paginated_data
     }
+
+
+"""
+REQUEST BODY
+
+POST -> data comes in the BODY (a JSON Object sent with the request)
+
+
+When a function argument is a Pydantic Model, FastAPI reads it from the body
+and validates automatically, Bad Data -> 422
+"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
