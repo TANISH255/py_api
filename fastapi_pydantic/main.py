@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, Path ,Query
+from pydantic import BaseModel, field_validator, computed_field, Field, EmailStr
 import json
 
 app = FastAPI()
@@ -123,6 +124,8 @@ POST -> data comes in the BODY (a JSON Object sent with the request)
 When a function argument is a Pydantic Model, FastAPI reads it from the body
 and validates automatically, Bad Data -> 422
 """
+
+
 
 
 
