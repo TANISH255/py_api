@@ -125,6 +125,31 @@ When a function argument is a Pydantic Model, FastAPI reads it from the body
 and validates automatically, Bad Data -> 422
 """
 
+class Student(BaseModel):
+    id:str = Field(...,description="ID of the student",example="S001")
+    name:str = Field(...,description="Name of the student",min_length=2,max_length=100,example="Tanish Waghule")
+    age:int = Field(...,description="Age of the student",ge=0,le=100,example=20)
+    email:EmailStr = Field(...,description="Email of the student",example="tanish.wag@example.com")
+    course:str = Field(...,description="Course of the student",min_length=2,max_length=100,example="Python")
+    marks:int = Field(...,description="Marks of the student",ge=0,le=100,example=90) 
+
+    @field_validator("name")
+    @classmethod
+    def name_must_be_alphabetic(cls, value):
+        if not value.replace(" ", "").isalpha():
+            raise ValueError("Name must contain only alphabetic characters and spaces")
+        return value.title()  # Capitalize the name
+
+    @computed_field
+    @property
+    """On attribute access (student.grade): Python calls the getter (@property), which reads self.marks and 
+    evaluates the if / elif / else chain on the fly.
+    On serialization (student.model_dump(), student.model_dump_json(), FastAPI response): Pydantic v2 evaluates 
+    grade via @computed_field and includes 'grade': 'A' in the output (and in the generated JSON schema)."""
+
+
+
+
 
 
 
