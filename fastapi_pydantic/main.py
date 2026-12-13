@@ -142,10 +142,21 @@ class Student(BaseModel):
 
     @computed_field
     @property
-    """On attribute access (student.grade): Python calls the getter (@property), which reads self.marks and 
-    evaluates the if / elif / else chain on the fly.
-    On serialization (student.model_dump(), student.model_dump_json(), FastAPI response): Pydantic v2 evaluates 
-    grade via @computed_field and includes 'grade': 'A' in the output (and in the generated JSON schema)."""
+    # On attribute access (student.grade): Python calls the getter (@property), which reads self.marks and 
+    # evaluates the if / elif / else chain on the fly.
+    # On serialization (student.model_dump(), student.model_dump_json(), FastAPI response): Pydantic v2 evaluates 
+    # grade via @computed_field and includes 'grade': 'A' in the output (and in the generated JSON schema).
+    def grade(self) -> str:
+        if self.marks >= 90:
+            return "A"
+        elif self.marks >= 80:
+            return "B"
+        elif self.marks >= 70:
+            return "C"
+        elif self.marks >= 60:
+            return "D"
+        else:
+            return "F"
 
 
 
