@@ -11,6 +11,10 @@ def read_root():
 def load_data():
     with open("students.json", "r") as file:return json.load(file)
 
+def save_data(data):
+     with open("students.json", "w") as file:
+        json.dump(data, file, indent=4)
+
 @app.get("/students")
 def get_students():
     return load_data()
@@ -157,6 +161,10 @@ class Student(BaseModel):
             return "D"
         else:
             return "F"
+
+@app.post("/create",status_code=201)
+def create_student(student: Student):
+     data = load_data()
 
 
 
