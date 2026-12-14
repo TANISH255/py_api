@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException, Path ,Query
 from pydantic import BaseModel, field_validator, computed_field, Field, EmailStr
+from fastapi.middleware.cors import CORSMiddleware
 import json
 
 app = FastAPI()
@@ -174,12 +175,64 @@ def create_student(student: Student):
 
 
 
+from typing import Optional
+from fastapi import FastAPI, HTTPException, Path
+from pydantic import BaseModel, Field
+
+app = FastAPI()
+
+
+class Student(BaseModel):
+    id: str
+    name: str
+    age: int
+    email: str
+    course: str
+    marks: int
+    grade: Optional[str] = None
+
+
 class StudentUpdate(BaseModel):
-    name    : str | None = Field(None, min_length=2, max_length=50)
-    age     : int | None = Field(None, gt=0, lt=100)
-    course  : str | None = Field(None, max_length=50)
-    marks   : int | None = Field(None, ge=0, le=100)
-    email   : EmailStr | None = None
+    name: Optional[str] = Field(None, min_length=2, max_length=50)
+    age: Optional[int] = Field(None, ge=1, le=120)
+    email: Optional[str] = None
+    course: Optional[str] = None
+    marks: Optional[int] = Field(None, ge=0, le=100)
+
+
+@app.put("/update/{student_id}")
+def update_student(
+    student_update: StudentUpdate,
+    student_id: str = Path(..., description="The Id of the student", examples=["S001"]),
+):
+    data = load_data()
+
+    if student_id not in data:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Student with Id '{student_id}' not found",
+        )
+
+    # STEP 1: Copy current record so failed validation does not mutate stored data
+    existing = data[student_id].copy()
+
+    # STEP 2: Extract ONLY fields explicitly sent by the client
+    update = student_update.model_dump(exclude_unset=True)
+
+    # STEP 3: Overlay new values onto existing record
+    for key, value in update.items():
+        existing[key] = value
+
+    # STEP 4: Re-validate full merged student record
+    student = Student(id=student_id, **existing)
+
+    # Save normalized record back to storage
+    data[student_id] = student.model_dump(mode="json", exclude={"id", "grade"})
+    save_data(data)
+
+    return {"Message": "Student Updated Successfully", "student": student}
+
+    
 
 
 
