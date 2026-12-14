@@ -174,7 +174,12 @@ def create_student(student: Student):
 
 
 
-
+class StudentUpdate(BaseModel):
+    name    : str | None = Field(None, min_length=2, max_length=50)
+    age     : int | None = Field(None, gt=0, lt=100)
+    course  : str | None = Field(None, max_length=50)
+    marks   : int | None = Field(None, ge=0, le=100)
+    email   : EmailStr | None = None
 
 
 
