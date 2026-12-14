@@ -12,7 +12,7 @@ DATA_FILE = BASE_DIR / "students.json"
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=True,
+    allow_origins=["*"],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
