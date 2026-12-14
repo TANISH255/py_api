@@ -1,22 +1,26 @@
 from pathlib import Path as FilePath
 
 from fastapi import FastAPI, HTTPException, Path ,Query
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, field_validator, computed_field, Field, EmailStr
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
 from typing import Optional
 import json
 
 app = FastAPI()
 BASE_DIR = FilePath(__file__).resolve().parent
 DATA_FILE = BASE_DIR / "students.json"
-STATIC_DIR = BASE_DIR / "static"
 
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=True,
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/")
 def read_root():
-    return FileResponse(STATIC_DIR / "index.html")
+    return {"message": "FastAPI backend is running. Start the Streamlit frontend separately."}
 
 def load_data():
     with open(DATA_FILE, "r") as file:return json.load(file)
