@@ -47,14 +47,5 @@
         "course": "JAVA",
         "marks": 88,
         "email": "atharv@example.com"
-    },
-    "S008": {
-        "id": "S008",
-        "name": "John",
-        "age": 28,
-        "email": "john@example.com",
-        "course": "Pyspark",
-        "marks": 87,
-        "grade": "B"
     }
 }
