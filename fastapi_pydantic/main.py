@@ -232,6 +232,23 @@ def update_student(
 
     return {"Message": "Student Updated Successfully", "student": student}
 
+@app.delete('/delete/{student_id}')
+def delete_student(
+    student_id : str = Path(..., description="The Id of the student", examples=["S001"])
+):
+    data = load_data()
+
+    if student_id not in data:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Student with id '{student_id}' not found"
+        )
+
+    del data[student_id]
+    save_data(data)
+
+    return {"message": f"Student '{student_id}' deleted successfully"}
+
     
 
 
