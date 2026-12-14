@@ -1,20 +1,28 @@
+from pathlib import Path as FilePath
+
 from fastapi import FastAPI, HTTPException, Path ,Query
 from pydantic import BaseModel, field_validator, computed_field, Field, EmailStr
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from typing import Optional
 import json
 
 app = FastAPI()
+BASE_DIR = FilePath(__file__).resolve().parent
+DATA_FILE = BASE_DIR / "students.json"
+STATIC_DIR = BASE_DIR / "static"
+
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 @app.get("/")
 def read_root():
-    return {"Hello": "World"} 
+    return FileResponse(STATIC_DIR / "index.html")
 
 def load_data():
-    with open("students.json", "r") as file:return json.load(file)
+    with open(DATA_FILE, "r") as file:return json.load(file)
 
 def save_data(data):
-     with open("students.json", "w") as file:
+     with open(DATA_FILE, "w") as file:
         json.dump(data, file, indent=4)
 
 @app.get("/students")
