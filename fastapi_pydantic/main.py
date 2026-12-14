@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, Path ,Query
 from pydantic import BaseModel, field_validator, computed_field, Field, EmailStr
 from fastapi.middleware.cors import CORSMiddleware
+from typing import Optional
 import json
 
 app = FastAPI()
@@ -174,30 +175,12 @@ def create_student(student: Student):
      return {"message": f"Student with ID {student.id} created successfully!"}
 
 
-
-from typing import Optional
-from fastapi import FastAPI, HTTPException, Path
-from pydantic import BaseModel, Field
-
-app = FastAPI()
-
-
-class Student(BaseModel):
-    id: str
-    name: str
-    age: int
-    email: str
-    course: str
-    marks: int
-    grade: Optional[str] = None
-
-
 class StudentUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=2, max_length=50)
-    age: Optional[int] = Field(None, ge=1, le=120)
-    email: Optional[str] = None
-    course: Optional[str] = None
+    age: Optional[int] = Field(None, gt=0, lt=100)
+    course: Optional[str] = Field(None, max_length=50)
     marks: Optional[int] = Field(None, ge=0, le=100)
+    email: Optional[EmailStr] = None
 
 
 @app.put("/update/{student_id}")
@@ -216,39 +199,38 @@ def update_student(
     # STEP 1: Copy current record so failed validation does not mutate stored data
     existing = data[student_id].copy()
 
-    # STEP 2: Extract ONLY fields explicitly sent by the client
+    # STEP 2: ONLY the fields the client actually sent
     update = student_update.model_dump(exclude_unset=True)
 
-    # STEP 3: Overlay new values onto existing record
+    # STEP 3: COPY the new value on top of the old one
     for key, value in update.items():
         existing[key] = value
 
-    # STEP 4: Re-validate full merged student record
+    # STEP 4: Check the final student again
     student = Student(id=student_id, **existing)
 
-    # Save normalized record back to storage
     data[student_id] = student.model_dump(mode="json", exclude={"id", "grade"})
     save_data(data)
 
     return {"Message": "Student Updated Successfully", "student": student}
 
-@app.delete('/delete/{student_id}')
+
+@app.delete("/delete/{student_id}")
 def delete_student(
-    student_id : str = Path(..., description="The Id of the student", examples=["S001"])
+    student_id: str = Path(..., description="The Id of the student", examples=["S001"]),
 ):
     data = load_data()
 
     if student_id not in data:
         raise HTTPException(
             status_code=404,
-            detail=f"Student with id '{student_id}' not found"
+            detail=f"Student with id '{student_id}' not found",
         )
 
     del data[student_id]
     save_data(data)
 
     return {"message": f"Student '{student_id}' deleted successfully"}
-
     
 
 
