@@ -225,7 +225,7 @@ def update_student(
 
     return {"Message": "Student Updated Successfully", "student": student}
 
-
+#delete 
 @app.delete("/delete/{student_id}")
 def delete_student(
     student_id: str = Path(..., description="The Id of the student", examples=["S001"]),
