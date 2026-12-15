@@ -144,13 +144,21 @@ and validates automatically, Bad Data -> 422
 """
 
 class Student(BaseModel):
-    id:str = Field(...,description="ID of the student",example="S001")
+    id: str = Field(..., min_length=1, max_length=20, description="Non-empty student ID")
     name:str = Field(...,description="Name of the student",min_length=2,max_length=100,example="Tanish Waghule")
     age:int = Field(...,description="Age of the student",ge=0,le=100,example=20)
     email:EmailStr = Field(...,description="Email of the student",example="tanish.wag@example.com")
     course:str = Field(...,description="Course of the student",min_length=2,max_length=100,example="Python")
     marks:int = Field(...,description="Marks of the student",ge=0,le=100,example=90) 
 
+    @field_validator("id")
+    @classmethod
+    def id_must_not_be_blank(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Student ID cannot be null or blank")
+        return cleaned
+    
     @field_validator("name")
     @classmethod
     def name_must_be_alphabetic(cls, value):

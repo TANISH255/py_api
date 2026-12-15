@@ -6,16 +6,12 @@ import requests
 import streamlit as st
 
 
-st.set_page_config(page_title="Classroom | Students", layout="wide")
-
-with st.sidebar:
-    st.title("Classroom")
-    api_base_url = st.text_input(
-        "FastAPI backend URL",
-        value=os.getenv("FASTAPI_URL", "http://127.0.0.1:8000"),
-        help="The address where the FastAPI server is running.",
-    ).strip().rstrip("/")
-    st.caption("Connected to your FastAPI student API.")
+st.set_page_config(
+    page_title="Classroom | Students",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
+api_base_url = os.getenv("FASTAPI_URL", "http://127.0.0.1:8000").strip().rstrip("/")
 
 
 class APIError(Exception):
@@ -228,8 +224,14 @@ with add_tab:
         submitted = st.form_submit_button("Add student", type="primary")
 
     if submitted:
+        clean_id = student_id.strip()
+        if not clean_id:
+            st.toast("Student ID cannot be blank!", icon="⚠️")
+            st.error("Student ID is required and cannot be null or blank.")
+            st.stop()
+
         payload = {
-            "id": student_id.strip(),
+            "id": clean_id,
             "name": name.strip(),
             "email": email.strip(),
             "course": course.strip(),
@@ -239,8 +241,10 @@ with add_tab:
         try:
             result = api_request("POST", "/create", payload=payload)
         except APIError as error:
+            st.toast(str(error), icon="❌")
             st.error(str(error))
         else:
+            st.toast(result.get("message", "Student added!"), icon="✅")
             st.success(result.get("message", "Student added."))
             st.rerun()
 
