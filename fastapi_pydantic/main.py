@@ -1,7 +1,6 @@
 from pathlib import Path as FilePath
 
 from fastapi import FastAPI, HTTPException, Path ,Query
-from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, field_validator, computed_field, Field, EmailStr
 from typing import Optional
 import json
@@ -9,14 +8,6 @@ import json
 app = FastAPI()
 BASE_DIR = FilePath(__file__).resolve().parent
 DATA_FILE = BASE_DIR / "students.json"
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 @app.get("/")
 def read_root():
